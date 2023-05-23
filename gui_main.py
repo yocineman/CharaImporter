@@ -1,0 +1,173 @@
+# -*- coding: utf-8 -*-
+
+#------------------------------
+__version__ = '2.2.0'
+__author__ = "kei ueda"
+#------------------------------
+import os,sys
+try:
+    from importlib import reload
+except:
+    pass
+import webbrowser
+import maya.cmds as cmds
+
+env_key = 'ND_TOOL_PATH_PYTHON'
+ND_TOOL_PATH = os.environ.get(env_key,'Y:/tool/ND_Tools/python')
+for path in ND_TOOL_PATH.split(';'):
+    path = path.replace('\\','/')
+    if path in sys.path: continue
+    sys.path.append(path)
+from maya import OpenMayaUI as omUI
+from maya.app.general.mayaMixin import MayaQWidgetBaseMixin
+import shiboken2
+from importlib import import_module
+try:
+    from PySide2.QtCore import *
+    from PySide2.QtGui import *
+    from PySide2.QtUiTools import QUiLoader
+    import PySide2.QtWidgets as QtWidgets
+except:
+    from PySide.QtGui import *
+    from PySide.QtCore import *
+    from PySide.QtUiTools import QUiLoader
+import ND_lib.maya.basic as basic
+import path_util;reload(path_util)
+import maya_util;reload(maya_util)
+TOOLPATH = os.path.dirname(os.path.abspath(__file__))
+print(__file__)
+
+class CharaImporterGUI(MayaQWidgetBaseMixin, QtWidgets.QMainWindow):
+    WINDOW = 'charaImporter'
+    def __init__(self, parent=None):
+        super(CharaImporterGUI, self).__init__(parent)
+        self.close_exists_window()
+        self.ui_path = TOOLPATH + '\\ui\\gui.ui'
+        self.projectPath = basic.get_project_path_fullName()
+        self.ui = QUiLoader().load(self.ui_path)
+        self.setCentralWidget(self.ui)
+        self.setWindowTitle('%s %s' % (self.WINDOW, __version__))
+        self.ui.import_current_btn.clicked.connect(self.import_current_btn_clicked)
+        self.ui.anim_reimport_btn.clicked.connect(self.anim_reimport_btn_clicked)
+        self.ui.anim_reconnect_btn.clicked.connect(self.anim_reconnect_btn_clicked)
+
+        self.CharaSetDirConf = path_util.CharSetDirConf(self.projectPath)
+        self.project = self.CharaSetDirConf.project
+        self.shotpath = self.CharaSetDirConf.shotpath
+        self.charsetpath = self.CharaSetDirConf.charsetpath #charSetまで test考慮済み
+        # ('PROJECT_TOOLS_PATH', 'P:\\Project\\D_WH\\Library\\Tool\\maya')
+        self.project_script_path = os.path.join(os.environ['PROJECT_TOOLS_PATH'], 'scripts', 'charaImporter').replace('\\','/')
+
+        self.ui.debug_chk.stateChanged.connect(self.debug_chk_changed)
+        self.ui.current_line.setText(self.shotpath)
+        self.ui.current_line.textChanged.connect(self.shotline_changed)
+        self.ui.imp_line.setText(self.charsetpath)
+
+        self.ui.cpp_folder_btn.clicked.connect(lambda: path_util.open_folder(self.ui.current_line.text()))
+        self.ui.ip_folder_btn.clicked.connect(lambda: path_util.open_folder(self.ui.imp_line.text()))
+        self.ui.set_frame_range_btn.clicked.connect(self.set_frame_range_btn_clicked)
+        help_path = ('https://onedrive.live.com/redir?resid=58BD60C626427A2A%21105&authkey=%21AMSN23DVAc9fKa0&page=View&wd=target%28Shot.one%7C87b9fec2-c0df-4384-b983-f07fcf66b471%2FChara%20Importer%7C1e7b5b50-0375-4962-a218-7122ee1f209c%2F%29&wdorigin=703')
+        self.ui.actionHelp_open_webbroser.triggered.connect(lambda: webbrowser.open(help_path))
+
+        self.ui.exec_post_script_btn.clicked.connect(self.exec_post_script_btn_clicked)
+        self.ui.open_project_post_script_folder_btn.clicked.connect(self.open_project_post_script_folder_btn_clicked)
+
+        self.ui.show()
+
+
+    def shotline_changed(self):
+        self.shotpath = self.ui.current_line.text()
+        self.shotpath = self.shotpath.replace('\\','/')
+        self.ui.current_line.setText(self.shotpath)
+        if self.ui.debug_chk.isChecked():
+            self.charsetpath = os.path.join(self.shotpath, "publish\\test_charSet").replace('\\', '/')
+        elif self.ui.debug_chk.isChecked() is False:
+            self.charsetpath = os.path.join(self.shotpath,"publish\\charSet").replace('\\', '/')
+        self.ui.imp_line.setText(self.charsetpath)
+
+    def debug_chk_changed(self):
+        self.ui.debug_chk.isChecked()
+        self.shotline_changed()
+
+
+    def import_current_btn_clicked(self):
+        charFiles = path_util.getCurrentFilesList(self.charsetpath, mode="ma")
+        animFiles = path_util.getCurrentFilesList(self.charsetpath, mode="anim")
+        if self.ui.reconnect_chk.isChecked():
+            from reconnect import reconnection_main;reload(reconnection_main)
+            try:
+                reconnection_main.reconnection_main(charFiles, animFiles)
+            except Exception as e:
+                print(e)
+        else:
+            maya_util.importCurrent(charFiles)
+        if self.ui.anim_import_chk.isChecked():
+            maya_util.AnimRefImporter()
+        camsetpath = self.charsetpath.replace("charSet", "Cam")
+        camFiles = path_util.getCamFilesList(camsetpath)
+        maya_util.importCurrent(camFiles, mode="camera")
+        maya_util.setFrameRange(self.charsetpath)
+        maya_util.importResolutionSetting(self.charsetpath)
+        if os.path.exists("{}/project_scripts/{}/post_script.py".format(TOOLPATH, self.project)):
+            post_module = import_module("CharaImporter.project_scripts.{}.post_script".format(self.project))
+            reload(post_module)
+            post_module.post_script_main()
+
+
+    def set_frame_range_btn_clicked(self):
+        maya_util.setFrameRange(self.charsetpath)
+
+
+    def anim_reimport_btn_clicked(self):
+        maya_util.importAnimRemover()
+        animFiles = path_util.getCurrentFilesList(self.charsetpath, mode="anim")
+        maya_util.importCurrent(animFiles)
+
+
+    def anim_reconnect_btn_clicked(self):
+        maya_util.importAnimRemover()
+        animFiles = path_util.getCurrentFilesList(self.charsetpath, mode="anim")
+        for animFile in animFiles:
+            namespace = os.path.basename(animFile).split(".")[0]
+            cmds.file(animFile, r=True, namespace=namespace, mergeNamespacesOnClash=False, ignoreVersion=True)
+        from. import replace_importer;reload(replace_importer)
+        for animFile in animFiles:
+            replace_importer.load_modified_anim(animFile)
+
+
+    def exec_post_script_btn_clicked(self):
+        pass
+
+
+    def open_project_post_script_folder_btn_clicked(self):
+        if os.path.exists(self.project_script_path):
+            path_util.open_folder(self.project_script_path)
+        else:
+            project_script_path = os.path.dirname(self.project_script_path)
+            path_util.open_folder(project_script_path)
+
+
+    def close_exists_window(self):
+        ptr = omUI.MQtUtil.mainWindow()
+        if ptr is not None:
+            child_list = shiboken2.wrapInstance(
+                int(ptr), QtWidgets.QMainWindow).children()
+            for c in child_list[:]:
+                if self.__class__.__name__ == c.__class__.__name__:
+                    try:
+                        c.close()
+                    except Exception as e:
+                        print(e)
+
+
+def runs():
+    app = QtWidgets.QApplication.instance()
+    if app is None:
+        app = QtWidgets.QApplication(sys.argv)
+    ui = CharaImporterGUI()
+    ui.show()
+    return True
+
+if __name__ == '__main__':
+    sys.path.append('Y:/tool/ND_Tools/DCC')
+    start_up()
