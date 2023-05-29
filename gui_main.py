@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 #------------------------------
-__version__ = '2.2.0'
+__version__ = '2.2.1'
 __author__ = "kei ueda"
 #------------------------------
 import os,sys
@@ -11,6 +11,8 @@ except:
     pass
 import webbrowser
 import maya.cmds as cmds
+import maya.mel as mel
+
 
 env_key = 'ND_TOOL_PATH_PYTHON'
 ND_TOOL_PATH = os.environ.get(env_key,'Y:/tool/ND_Tools/python')
@@ -36,12 +38,11 @@ import path_util;reload(path_util)
 import maya_util;reload(maya_util)
 TOOLPATH = os.path.dirname(os.path.abspath(__file__))
 print(__file__)
-
 class CharaImporterGUI(MayaQWidgetBaseMixin, QtWidgets.QMainWindow):
     WINDOW = 'charaImporter'
     def __init__(self, parent=None):
         super(CharaImporterGUI, self).__init__(parent)
-        self.close_exists_window()
+        self.check_py_version()
         self.ui_path = TOOLPATH + '\\ui\\gui.ui'
         self.projectPath = basic.get_project_path_fullName()
         self.ui = QUiLoader().load(self.ui_path)
@@ -74,6 +75,8 @@ class CharaImporterGUI(MayaQWidgetBaseMixin, QtWidgets.QMainWindow):
 
         self.ui.show()
 
+    def check_py_version(self):
+        self.py_version = sys.version_info.major
 
     def shotline_changed(self):
         self.shotpath = self.ui.current_line.text()
@@ -136,7 +139,39 @@ class CharaImporterGUI(MayaQWidgetBaseMixin, QtWidgets.QMainWindow):
 
 
     def exec_post_script_btn_clicked(self):
-        pass
+        tg_ext_lst = ['py', 'mel']
+        if os.path.exists(self.project_script_path):
+            files = os.listdir(self.project_script_path)
+            if files:
+                files.sort()
+            else:
+                return
+            for file in files:
+                if file.split('.')[-1] not in tg_ext_lst:
+                    continue
+                if file.split('.')[-1] == 'py':
+                    print(file, self.py_version)
+                    if self.py_version == 2:
+                        import imp
+                        try:
+                            f, filename, desc = imp.find_module(file[:-3], [self.project_script_path])
+                            imp.load_module(file[:-3], f, filename, desc)
+                        except Exception as e:
+                            print(e)
+                    else:
+                        try:
+                            import importlib
+                            importlib.import_module('{}.{}'.format(file[:-3], file[:-3]))
+                        except Exception as e:
+                            print(e)
+                elif file.split('.')[-1] == 'mel':
+                    print(file, 'mel')
+                    try:
+                        mel.eval('source "{}/{}"'.format(self.project_script_path, file))
+                    except:
+                        pass
+
+
 
 
     def open_project_post_script_folder_btn_clicked(self):
