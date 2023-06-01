@@ -5,7 +5,10 @@ import re
 import sys
 import subprocess
 
-from importlib import import_module
+try:
+    from importlib import import_module
+except:
+    pass
 
 env_key = 'ND_TOOL_PATH_PYTHON'
 ND_TOOL_PATH = os.environ.get(env_key,'Y:/tool/ND_Tools/python')

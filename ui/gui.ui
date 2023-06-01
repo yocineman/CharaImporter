@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>449</width>
-    <height>284</height>
+    <width>437</width>
+    <height>330</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -160,20 +160,14 @@
       <property name="spacing">
        <number>2</number>
       </property>
-      <item row="5" column="1">
-       <spacer name="horizontalSpacer">
-        <property name="orientation">
-         <enum>Qt::Horizontal</enum>
+      <item row="6" column="1">
+       <widget class="QPushButton" name="set_frame_range_btn">
+        <property name="text">
+         <string>(set frame range)</string>
         </property>
-        <property name="sizeHint" stdset="0">
-         <size>
-          <width>40</width>
-          <height>1</height>
-         </size>
-        </property>
-       </spacer>
+       </widget>
       </item>
-      <item row="5" column="0">
+      <item row="7" column="0">
        <spacer name="verticalSpacer_2">
         <property name="orientation">
          <enum>Qt::Vertical</enum>
@@ -186,20 +180,6 @@
         </property>
        </spacer>
       </item>
-      <item row="3" column="1">
-       <widget class="QPushButton" name="anim_reconnect_btn">
-        <property name="text">
-         <string>Animation ReConnection (in dev)</string>
-        </property>
-       </widget>
-      </item>
-      <item row="4" column="1">
-       <widget class="QPushButton" name="set_frame_range_btn">
-        <property name="text">
-         <string>(set frame range)</string>
-        </property>
-       </widget>
-      </item>
       <item row="1" column="1">
        <widget class="QPushButton" name="exec_post_script_btn">
         <property name="text">
@@ -207,7 +187,39 @@
         </property>
        </widget>
       </item>
-      <item row="2" column="1">
+      <item row="1" column="0">
+       <widget class="QPushButton" name="open_project_post_script_folder_btn">
+        <property name="minimumSize">
+         <size>
+          <width>30</width>
+          <height>0</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>40</width>
+          <height>16777215</height>
+         </size>
+        </property>
+        <property name="text">
+         <string>...</string>
+        </property>
+       </widget>
+      </item>
+      <item row="7" column="1">
+       <spacer name="horizontalSpacer">
+        <property name="orientation">
+         <enum>Qt::Horizontal</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>40</width>
+          <height>1</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+      <item row="4" column="1">
        <widget class="QPushButton" name="anim_reimport_btn">
         <property name="enabled">
          <bool>true</bool>
@@ -217,8 +229,29 @@
         </property>
        </widget>
       </item>
-      <item row="1" column="0">
-       <widget class="QPushButton" name="open_project_post_script_folder_btn">
+      <item row="5" column="1">
+       <widget class="QPushButton" name="anim_reconnect_btn">
+        <property name="text">
+         <string>Animation ReConnection (in dev)</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QPushButton" name="import_mel_or_py_button">
+        <property name="text">
+         <string>Import mel or py file</string>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="1">
+       <widget class="Line" name="line_2">
+        <property name="orientation">
+         <enum>Qt::Horizontal</enum>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="0">
+       <widget class="QPushButton" name="open_project_post_script_folder_btn_2">
         <property name="minimumSize">
          <size>
           <width>30</width>
@@ -245,7 +278,7 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>449</width>
+     <width>437</width>
      <height>21</height>
     </rect>
    </property>

@@ -10,6 +10,7 @@ try:
 except:
     pass
 import webbrowser
+import subprocess
 import maya.cmds as cmds
 import maya.mel as mel
 
@@ -64,8 +65,8 @@ class CharaImporterGUI(MayaQWidgetBaseMixin, QtWidgets.QMainWindow):
         self.ui.current_line.textChanged.connect(self.shotline_changed)
         self.ui.imp_line.setText(self.charsetpath)
 
-        self.ui.cpp_folder_btn.clicked.connect(lambda: path_util.open_folder(self.ui.current_line.text()))
-        self.ui.ip_folder_btn.clicked.connect(lambda: path_util.open_folder(self.ui.imp_line.text()))
+        self.ui.cpp_folder_btn.clicked.connect(lambda: open_folder(self.ui.current_line.text()))
+        self.ui.ip_folder_btn.clicked.connect(lambda: open_folder(self.ui.imp_line.text()))
         self.ui.set_frame_range_btn.clicked.connect(self.set_frame_range_btn_clicked)
         help_path = ('https://onedrive.live.com/redir?resid=58BD60C626427A2A%21105&authkey=%21AMSN23DVAc9fKa0&page=View&wd=target%28Shot.one%7C87b9fec2-c0df-4384-b983-f07fcf66b471%2FChara%20Importer%7C1e7b5b50-0375-4962-a218-7122ee1f209c%2F%29&wdorigin=703')
         self.ui.actionHelp_open_webbroser.triggered.connect(lambda: webbrowser.open(help_path))
@@ -176,10 +177,10 @@ class CharaImporterGUI(MayaQWidgetBaseMixin, QtWidgets.QMainWindow):
 
     def open_project_post_script_folder_btn_clicked(self):
         if os.path.exists(self.project_script_path):
-            path_util.open_folder(self.project_script_path)
+            open_folder(self.project_script_path)
         else:
             project_script_path = os.path.dirname(self.project_script_path)
-            path_util.open_folder(project_script_path)
+            open_folder(project_script_path)
 
 
     def close_exists_window(self):
@@ -194,6 +195,8 @@ class CharaImporterGUI(MayaQWidgetBaseMixin, QtWidgets.QMainWindow):
                     except Exception as e:
                         print(e)
 
+def open_folder(path):
+    subprocess.call("explorer {}".format(path.replace("/", "\\")))
 
 def runs():
     app = QtWidgets.QApplication.instance()
