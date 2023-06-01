@@ -181,14 +181,14 @@
        </spacer>
       </item>
       <item row="1" column="1">
-       <widget class="QPushButton" name="exec_post_script_btn">
+       <widget class="QPushButton" name="exec_package_script_btn">
         <property name="text">
          <string>Project Post Script</string>
         </property>
        </widget>
       </item>
       <item row="1" column="0">
-       <widget class="QPushButton" name="open_project_post_script_folder_btn">
+       <widget class="QPushButton" name="open_project_package_folder_btn">
         <property name="minimumSize">
          <size>
           <width>30</width>
@@ -237,9 +237,9 @@
        </widget>
       </item>
       <item row="2" column="1">
-       <widget class="QPushButton" name="import_mel_or_py_button">
+       <widget class="QPushButton" name="pyloader_btn">
         <property name="text">
-         <string>Import mel or py file</string>
+         <string>Import Selection mel or py file </string>
         </property>
        </widget>
       </item>
@@ -251,7 +251,7 @@
        </widget>
       </item>
       <item row="2" column="0">
-       <widget class="QPushButton" name="open_project_post_script_folder_btn_2">
+       <widget class="QPushButton" name="open_project_script_folder_btn">
         <property name="minimumSize">
          <size>
           <width>30</width>

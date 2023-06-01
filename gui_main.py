@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 #------------------------------
-__version__ = '2.2.1'
+__version__ = '2.3.0'
 __author__ = "kei ueda"
 #------------------------------
 import os,sys
@@ -58,7 +58,8 @@ class CharaImporterGUI(MayaQWidgetBaseMixin, QtWidgets.QMainWindow):
         self.shotpath = self.CharaSetDirConf.shotpath
         self.charsetpath = self.CharaSetDirConf.charsetpath #charSetまで test考慮済み
         # ('PROJECT_TOOLS_PATH', 'P:\\Project\\D_WH\\Library\\Tool\\maya')
-        self.project_script_path = os.path.join(os.environ['PROJECT_TOOLS_PATH'], 'scripts', 'charaImporter').replace('\\','/')
+        self.project_package_path = os.path.join(os.environ['PROJECT_TOOLS_PATH'], 'scripts', 'charaImporter', 'package').replace('\\','/')
+        self.project_script_path = os.path.join(os.environ['PROJECT_TOOLS_PATH'], 'scripts', 'charaImporter', 'scripts').replace('\\','/')
 
         self.ui.debug_chk.stateChanged.connect(self.debug_chk_changed)
         self.ui.current_line.setText(self.shotpath)
@@ -71,8 +72,12 @@ class CharaImporterGUI(MayaQWidgetBaseMixin, QtWidgets.QMainWindow):
         help_path = ('https://onedrive.live.com/redir?resid=58BD60C626427A2A%21105&authkey=%21AMSN23DVAc9fKa0&page=View&wd=target%28Shot.one%7C87b9fec2-c0df-4384-b983-f07fcf66b471%2FChara%20Importer%7C1e7b5b50-0375-4962-a218-7122ee1f209c%2F%29&wdorigin=703')
         self.ui.actionHelp_open_webbroser.triggered.connect(lambda: webbrowser.open(help_path))
 
-        self.ui.exec_post_script_btn.clicked.connect(self.exec_post_script_btn_clicked)
-        self.ui.open_project_post_script_folder_btn.clicked.connect(self.open_project_post_script_folder_btn_clicked)
+        self.ui.exec_package_script_btn.clicked.connect(self.exec_post_script_btn_clicked)
+        self.ui.open_project_package_folder_btn.clicked.connect(self.open_project_package_folder_btn_clicked)
+
+        self.ui.pyloader_btn.clicked.connect(self.pyloader_btn_clicked)
+        self.ui.open_project_script_folder_btn.clicked.connect(self.open_project_script_folder_btn_clicked)
+
 
         self.ui.show()
 
@@ -141,8 +146,8 @@ class CharaImporterGUI(MayaQWidgetBaseMixin, QtWidgets.QMainWindow):
 
     def exec_post_script_btn_clicked(self):
         tg_ext_lst = ['py', 'mel']
-        if os.path.exists(self.project_script_path):
-            files = os.listdir(self.project_script_path)
+        if os.path.exists(self.project_package_path):
+            files = os.listdir(self.project_package_path)
             if files:
                 files.sort()
             else:
@@ -155,7 +160,7 @@ class CharaImporterGUI(MayaQWidgetBaseMixin, QtWidgets.QMainWindow):
                     if self.py_version == 2:
                         import imp
                         try:
-                            f, filename, desc = imp.find_module(file[:-3], [self.project_script_path])
+                            f, filename, desc = imp.find_module(file[:-3], [self.project_package_path])
                             imp.load_module(file[:-3], f, filename, desc)
                         except Exception as e:
                             print(e)
@@ -168,14 +173,24 @@ class CharaImporterGUI(MayaQWidgetBaseMixin, QtWidgets.QMainWindow):
                 elif file.split('.')[-1] == 'mel':
                     print(file, 'mel')
                     try:
-                        mel.eval('source "{}/{}"'.format(self.project_script_path, file))
+                        mel.eval('source "{}/{}"'.format(self.project_package_path, file))
                     except:
                         pass
 
 
+    def pyloader_btn_clicked(self):
+        from dev.Utility.PythonLoader import gui_main; reload(gui_main)
+        gui_main.runs()
+
+    def open_project_package_folder_btn_clicked(self):
+        if os.path.exists(self.project_package_path):
+            open_folder(self.project_package_path)
+        else:
+            project_package_path = os.path.dirname(self.project_package_path)
+            open_folder(project_package_path)
 
 
-    def open_project_post_script_folder_btn_clicked(self):
+    def open_project_script_folder_btn_clicked(self):
         if os.path.exists(self.project_script_path):
             open_folder(self.project_script_path)
         else:
