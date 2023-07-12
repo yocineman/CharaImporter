@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 #------------------------------
-__version__ = '3.0.0'
+__version__ = '3.0.1'
 __author__ = "kei ueda"
 #------------------------------
 import os,sys
@@ -135,11 +135,17 @@ class CharaImporterGUI(MayaQWidgetBaseMixin, QtWidgets.QMainWindow):
         animlayer_objs.extend(cmds.ls('*_AnimLayer*'))
         animlayer_objs.extend(cmds.ls('*:*_AnimLayer*'))
         for animlayer_obj in animlayer_objs:
-            inner_set = cmds.listConnections(animlayer_obj, plugs=True, c=True)
+            inner_set = cmds.listConnections(animlayer_obj, plugs=True, c=True, s=True, d=False)
             if inner_set is None:
                 continue
             for i in range(len(inner_set)/2):
                 io_list.append([inner_set[i*2], inner_set[i*2+1]])
+
+            outer_set = cmds.listConnections(animlayer_obj, plugs=True, c=True, s=False, d=True)
+            if outer_set is None:
+                continue
+            for i in range(len(outer_set)/2):
+                io_list.append([outer_set[i*2+1], outer_set[i*2]])
 
         maya_util.importAnimRemover()
         animFiles = path_util.getCurrentFilesList(self.charsetpath, mode="anim")
@@ -149,6 +155,10 @@ class CharaImporterGUI(MayaQWidgetBaseMixin, QtWidgets.QMainWindow):
         for out_attr, in_attr in io_list:
             if cmds.isConnected(out_attr, in_attr):
                 continue
+            if out_attr.split('.')[-1] in ['translateX', 'translateY', 'translateZ']:
+                out_attr = out_attr.replace('.translate', '.translate.translate')
+            elif out_attr.split('.')[-1] in ['rotateX', 'rotateY', 'rotateZ']:
+                out_attr = out_attr.replace('.rotate', '.rotate.rotate')
             cmds.connectAttr(in_attr, out_attr, f=True)
 
 
