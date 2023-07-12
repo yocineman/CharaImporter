@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 #------------------------------
-__version__ = '2.3.0'
+__version__ = '3.0.0'
 __author__ = "kei ueda"
 #------------------------------
 import os,sys
@@ -37,6 +37,7 @@ except:
 import ND_lib.maya.basic as basic
 import path_util;reload(path_util)
 import maya_util;reload(maya_util)
+
 TOOLPATH = os.path.dirname(os.path.abspath(__file__))
 print(__file__)
 class CharaImporterGUI(MayaQWidgetBaseMixin, QtWidgets.QMainWindow):
@@ -57,7 +58,7 @@ class CharaImporterGUI(MayaQWidgetBaseMixin, QtWidgets.QMainWindow):
         self.project = self.CharaSetDirConf.project
         self.shotpath = self.CharaSetDirConf.shotpath
         self.charsetpath = self.CharaSetDirConf.charsetpath #charSetまで test考慮済み
-        # ('PROJECT_TOOLS_PATH', 'P:\\Project\\D_WH\\Library\\Tool\\maya')
+    
         self.project_package_path = os.path.join(os.environ['PROJECT_TOOLS_PATH'], 'scripts', 'charaImporter', 'package').replace('\\','/')
         self.project_script_path = os.path.join(os.environ['PROJECT_TOOLS_PATH'], 'scripts', 'charaImporter', 'scripts').replace('\\','/')
 
@@ -128,9 +129,27 @@ class CharaImporterGUI(MayaQWidgetBaseMixin, QtWidgets.QMainWindow):
 
 
     def anim_reimport_btn_clicked(self):
+        # store animlayer io_set
+        io_list = []
+        animlayer_objs = []
+        animlayer_objs.extend(cmds.ls('*_AnimLayer*'))
+        animlayer_objs.extend(cmds.ls('*:*_AnimLayer*'))
+        for animlayer_obj in animlayer_objs:
+            inner_set = cmds.listConnections(animlayer_obj, plugs=True, c=True)
+            if inner_set is None:
+                continue
+            for i in range(len(inner_set)/2):
+                io_list.append([inner_set[i*2], inner_set[i*2+1]])
+
         maya_util.importAnimRemover()
         animFiles = path_util.getCurrentFilesList(self.charsetpath, mode="anim")
         maya_util.importCurrent(animFiles)
+
+        # restore 
+        for out_attr, in_attr in io_list:
+            if cmds.isConnected(out_attr, in_attr):
+                continue
+            cmds.connectAttr(in_attr, out_attr, f=True)
 
 
     def anim_reconnect_btn_clicked(self):
