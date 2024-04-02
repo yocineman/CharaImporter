@@ -99,10 +99,12 @@ class CharSetDirConf(object):
             print(inputPath)
             self.inputPath = inputPath
             path_dic = util_path.get_path_dic(inputPath)
+            import pprint
+            pprint.pprint(path_dic)
             project_name = path_dic['project_name']
             publish_root = path_dic['publish_root']
             self.project = project_name
-            self.shotpath = publish_root.rstrip('/publish')
+            self.shotpath = publish_root.split('/publish')[0]
             self.charsetpath = os.path.join(self.shotpath, 'publish', 'charSet').replace('\\', '/')
         except Exception as e:
             print(e)

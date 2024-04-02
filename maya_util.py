@@ -102,6 +102,9 @@ def setFrameRange(charsetpath):
 
 
 def importResolutionSetting(charsetpath):
+    if not os.path.exists(os.path.join(charsetpath, "resolutionConf.txt")):
+        print("resolutionConf.txt is not exists...")
+        return
     with open(os.path.join(charsetpath, "resolutionConf.txt").replace("\\", "/"), "r") as f:
         width = float(f.readline())
         height = float(f.readline())
