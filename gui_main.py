@@ -15,6 +15,11 @@ import maya.cmds as cmds
 import maya.mel as mel
 
 
+
+TOOLPATH = os.path.dirname(os.path.abspath(__file__))
+sys.path.append(TOOLPATH)
+print(__file__)
+
 env_key = 'ND_TOOL_PATH_PYTHON'
 ND_TOOL_PATH = os.environ.get(env_key,'Y:/tool/ND_Tools/python')
 for path in ND_TOOL_PATH.split(';'):
@@ -38,8 +43,6 @@ import ND_lib.maya.basic as basic
 import path_util;reload(path_util)
 import maya_util;reload(maya_util)
 
-TOOLPATH = os.path.dirname(os.path.abspath(__file__))
-print(__file__)
 class CharaImporterGUI(MayaQWidgetBaseMixin, QtWidgets.QMainWindow):
     WINDOW = 'charaImporter'
     def __init__(self, parent=None):
@@ -53,8 +56,14 @@ class CharaImporterGUI(MayaQWidgetBaseMixin, QtWidgets.QMainWindow):
         self.ui.import_current_btn.clicked.connect(self.import_current_btn_clicked)
         self.ui.anim_reimport_btn.clicked.connect(self.anim_reimport_btn_clicked)
         self.ui.anim_reconnect_btn.clicked.connect(self.anim_reconnect_btn_clicked)
+        try:
+            self.CharaSetDirConf = path_util.CharSetDirConf(self.projectPath)
+        except Exception as e:
+            # error! red alert
+            cmds.inViewMessage(amg="Project path is not found(or wrong)...", pos='midCenter', fts=20, fade=True, fadeStayTime=1000, fadeOutTime=1000, backColor=0xAA0000, backAlpha=0.5, topLeft=True)
+            print(e)
+            return
 
-        self.CharaSetDirConf = path_util.CharSetDirConf(self.projectPath)
         self.project = self.CharaSetDirConf.project
         self.shotpath = self.CharaSetDirConf.shotpath
         self.charsetpath = self.CharaSetDirConf.charsetpath #charSetまで test考慮済み
