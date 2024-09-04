@@ -40,8 +40,8 @@ except:
     from PySide.QtCore import *
     from PySide.QtUiTools import QUiLoader
 import ND_lib.maya.basic as basic
-import path_util;reload(path_util)
-import maya_util;reload(maya_util)
+from. import path_util;reload(path_util)
+from. import maya_util;reload(maya_util)
 
 class CharaImporterGUI(MayaQWidgetBaseMixin, QtWidgets.QMainWindow):
     WINDOW = 'charaImporter'
@@ -111,6 +111,9 @@ class CharaImporterGUI(MayaQWidgetBaseMixin, QtWidgets.QMainWindow):
 
     def import_current_btn_clicked(self):
         charFiles = path_util.getCurrentFilesList(self.charsetpath, mode="ma")
+        import pprint
+        pprint.pprint(charFiles)
+        print("--")
         animFiles = path_util.getCurrentFilesList(self.charsetpath, mode="anim")
         if self.ui.reconnect_chk.isChecked():
             from reconnect import reconnection_main;reload(reconnection_main)
