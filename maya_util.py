@@ -70,6 +70,25 @@ def importCurrent(char_files, mode="chara"):
                 cmds.setAttr(_cam[0]+".renderable", True)
             except Exception as e:
                 print(e)
+                
+def referenceCurrent(char_files, mode="chara"):
+    if mode=="camera":
+        camShapes = cmds.ls(ca=True)
+        def_cam_list = [
+            "frontShape", "perspShape", "sideShape",
+            "topShape", "leftShape", "backShape", "bottomShape",
+            "front1Shape", "persp1Shape", "side1Shape", "top1Shape"]
+        for def_cam in def_cam_list:
+            if def_cam in camShapes:
+                if cmds.objExists(def_cam):
+                    cmds.setAttr(def_cam+".renderable", False)
+        for char_file in char_files:
+            try:
+                # 名前は変えずにリファレンスで読み込む
+                _cam = cmds.file(char_file, r=True, ignoreVersion=True, preserveReferences=True, mergeNamespacesOnClash=False, namespace=":")
+                cmds.setAttr(_cam[0]+".renderable", True)
+            except Exception as e:
+                print(e)
 
 
 def AnimRefImporter():

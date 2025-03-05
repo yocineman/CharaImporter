@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 #------------------------------
-__version__ = '3.1.0'
+__version__ = '3.2.0'
 __author__ = "kei ueda"
 #------------------------------
 import os,sys
@@ -127,14 +127,17 @@ class CharaImporterGUI(MayaQWidgetBaseMixin, QtWidgets.QMainWindow):
             maya_util.AnimRefImporter()
         camsetpath = self.charsetpath.replace("charSet", "Cam")
         camFiles = path_util.getCamFilesList(camsetpath)
-        maya_util.importCurrent(camFiles, mode="camera")
+        if self.ui.camera_import_chk.isChecked():
+            maya_util.importCurrent(camFiles, mode="camera")
+        else:
+            maya_util.referenceCurrent(camFiles, mode="camera")
         maya_util.setFrameRange(self.charsetpath)
         maya_util.importResolutionSetting(self.charsetpath)
         if os.path.exists("{}/project_scripts/{}/post_script.py".format(TOOLPATH, self.project)):
             post_module = import_module("CharaImporter.project_scripts.{}.post_script".format(self.project))
             reload(post_module)
             post_module.post_script_main()
-
+        print("import done!!")
 
     def set_frame_range_btn_clicked(self):
         maya_util.setFrameRange(self.charsetpath)
@@ -220,7 +223,7 @@ class CharaImporterGUI(MayaQWidgetBaseMixin, QtWidgets.QMainWindow):
 
 
     def pyloader_btn_clicked(self):
-        from dev.Utility.PythonLoader import gui_main; reload(gui_main)
+        from Utility.ScriptLoader import gui_main; reload(gui_main)
         gui_main.runs()
 
     def open_project_package_folder_btn_clicked(self):
