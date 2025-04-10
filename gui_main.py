@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 #------------------------------
-__version__ = '3.2.0'
+__version__ = '3.3.0'
 __author__ = "kei ueda"
 #------------------------------
 import os,sys
@@ -28,17 +28,24 @@ for path in ND_TOOL_PATH.split(';'):
     sys.path.append(path)
 from maya import OpenMayaUI as omUI
 from maya.app.general.mayaMixin import MayaQWidgetBaseMixin
-import shiboken2
 from importlib import import_module
 try:
-    from PySide2.QtCore import *
-    from PySide2.QtGui import *
-    from PySide2.QtUiTools import QUiLoader
-    import PySide2.QtWidgets as QtWidgets
+    from PySide6.QtCore import *
+    from PySide6.QtGui import *
+    from PySide6.QtUiTools import QUiLoader
+    import PySide6.QtWidgets as QtWidgets
+    import shiboken6 as shiboken
 except:
-    from PySide.QtGui import *
-    from PySide.QtCore import *
-    from PySide.QtUiTools import QUiLoader
+    try:
+        from PySide2.QtCore import *
+        from PySide2.QtGui import *
+        from PySide2.QtUiTools import QUiLoader
+        import PySide2.QtWidgets as QtWidgets
+    except:
+        from PySide.QtGui import *
+        from PySide.QtCore import *
+        from PySide.QtUiTools import QUiLoader
+        import shiboken2 as shiboken
 import ND_lib.maya.basic as basic
 from. import path_util;reload(path_util)
 from. import maya_util;reload(maya_util)
@@ -245,7 +252,7 @@ class CharaImporterGUI(MayaQWidgetBaseMixin, QtWidgets.QMainWindow):
     def close_exists_window(self):
         ptr = omUI.MQtUtil.mainWindow()
         if ptr is not None:
-            child_list = shiboken2.wrapInstance(
+            child_list = shiboken.wrapInstance(
                 int(ptr), QtWidgets.QMainWindow).children()
             for c in child_list[:]:
                 if self.__class__.__name__ == c.__class__.__name__:
@@ -253,6 +260,71 @@ class CharaImporterGUI(MayaQWidgetBaseMixin, QtWidgets.QMainWindow):
                         c.close()
                     except Exception as e:
                         print(e)
+
+
+class CameraListWindows(QtWidgets.QDialog):
+    def __init__(self, parent=None):
+        super(CameraListWindows, self).__init__(parent)
+        self.setWindowTitle('Camera List')
+        self.setGeometry(100, 100, 300, 200)
+        
+        self.layout = QtWidgets.QVBoxLayout(self)
+        self.list_widget = QtWidgets.QListWidget(self)
+        # orthographic cameraは除外
+        # shapeではなくtransformを取得
+        _camera_list = cmds.ls(type='camera')
+        _camera_list = [camera for camera in _camera_list if cmds.getAttr(camera + '.orthographic') == 0]
+        camera_list = []
+        for camera in _camera_list:
+            camera_transform = cmds.listRelatives(camera, parent=True)
+            if camera_transform:
+                camera_list.append(camera_transform[0])
+                
+        for camera in camera_list:
+            # item = QtWidgets.QListWidgetItem(camera)
+            checked = QtWidgets.QCheckBox(camera)
+            item = QtWidgets.QListWidgetItem()
+            item.setSizeHint(checked.sizeHint())
+            self.list_widget.addItem(item)
+            self.list_widget.setItemWidget(item, checked)
+            item.setFlags(item.flags() | Qt.ItemIsUserCheckable) 
+        self.list_widget.setSelectionMode(QtWidgets.QAbstractItemView.NoSelection)
+        self.layout.addWidget(self.list_widget)
+        self.setLayout(self.layout)
+        self.textline = QtWidgets.QLineEdit(self)
+        self.textline.setPlaceholderText("残しておきたいカメラにチェックを入れてください")       
+        self.delete_btn = QtWidgets.QPushButton('Delete Other Cameras', self)
+        self.delete_btn.clicked.connect(self.delete_btn_clicked)
+        self.layout.addWidget(self.textline)
+        self.layout.addWidget(self.delete_btn)
+        
+
+    def delete_btn_clicked(self):
+        selected_items = []
+        for i in range(self.list_widget.count()):
+            item = self.list_widget.item(i)
+            checkbox = self.list_widget.itemWidget(item)
+            if checkbox.isChecked():
+                selected_items.append(item.text())
+                
+        if len(selected_items) == 0:
+            cmds.inViewMessage(amg="カメラが選択されていません", pos='midCenter', fts=20, fade=True, fadeStayTime=1000, fadeOutTime=1000, backColor=0xAA0000, backAlpha=0.5, topLeft=True)
+            return
+        if len(selected_items) > 1:
+            cmds.inViewMessage(amg="カメラは一つだけ選択してください", pos='midCenter', fts=20, fade=True, fadeStayTime=1000, fadeOutTime=1000, backColor=0xAA0000, backAlpha=0.5, topLeft=True)
+            return
+        
+        for i in range(self.list_widget.count()):
+            item = self.list_widget.item(i)
+            item_text = self.list_widget.itemWidget(item).text()
+            checkbox = self.list_widget.itemWidget(item)
+            if checkbox.isChecked():
+                continue
+            else:
+                cmds.delete(item_text)
+
+        self.close()
+
 
 def open_folder(path):
     subprocess.call("explorer {}".format(path.replace("/", "\\")))
@@ -267,4 +339,4 @@ def runs():
 
 if __name__ == '__main__':
     sys.path.append('Y:/tool/ND_Tools/DCC')
-    start_up()
+    runs()

@@ -11,7 +11,7 @@ try:
     from importlib import reload
 except:
     pass
-import shiboken2
+
 from maya import OpenMayaUI as omUI
 
 def importAnimRemover():
