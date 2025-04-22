@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 
-#------------------------------
+# ------------------------------
 __version__ = '3.3.0'
 __author__ = "kei ueda"
-#------------------------------
+# ------------------------------
 import os,sys
 try:
     from importlib import reload
@@ -13,7 +13,6 @@ import webbrowser
 import subprocess
 import maya.cmds as cmds
 import maya.mel as mel
-
 
 
 TOOLPATH = os.path.dirname(os.path.abspath(__file__))
@@ -144,6 +143,18 @@ class CharaImporterGUI(MayaQWidgetBaseMixin, QtWidgets.QMainWindow):
             post_module = import_module("CharaImporter.project_scripts.{}.post_script".format(self.project))
             reload(post_module)
             post_module.post_script_main()
+        # cameraが複数ある場合はサブウインドウを開く
+        _camera_list = cmds.ls(type='camera')
+        _camera_list = [camera for camera in _camera_list if cmds.getAttr(camera + '.orthographic') == 0]
+        camera_list = []
+        for camera in _camera_list:
+            camera_transform = cmds.listRelatives(camera, parent=True)
+            if camera_transform:
+                camera_list.append(camera_transform[0])
+        camera_list.remove('persp')
+        if len(camera_list) > 1:
+            camera_list_window = CameraListWindows(self)
+            camera_list_window.show()
         print("import done!!")
 
     def set_frame_range_btn_clicked(self):
@@ -267,7 +278,13 @@ class CameraListWindows(QtWidgets.QDialog):
         super(CameraListWindows, self).__init__(parent)
         self.setWindowTitle('Camera List')
         self.setGeometry(100, 100, 300, 200)
-        
+        # 画面中央に配置 #QdesktopwidgetはQtWidgets.QApplicationの中にある
+        screen_rect_width = 1920
+        screen_rect_height = 1080
+        x = (screen_rect_width - self.width()) / 2
+        y = (screen_rect_height - self.height()) / 2
+        self.move(int(x), int(y))
+
         self.layout = QtWidgets.QVBoxLayout(self)
         self.list_widget = QtWidgets.QListWidget(self)
         # orthographic cameraは除外
@@ -279,7 +296,8 @@ class CameraListWindows(QtWidgets.QDialog):
             camera_transform = cmds.listRelatives(camera, parent=True)
             if camera_transform:
                 camera_list.append(camera_transform[0])
-                
+        camera_list.remove('persp')
+
         for camera in camera_list:
             # item = QtWidgets.QListWidgetItem(camera)
             checked = QtWidgets.QCheckBox(camera)
@@ -291,13 +309,12 @@ class CameraListWindows(QtWidgets.QDialog):
         self.list_widget.setSelectionMode(QtWidgets.QAbstractItemView.NoSelection)
         self.layout.addWidget(self.list_widget)
         self.setLayout(self.layout)
-        self.textline = QtWidgets.QLineEdit(self)
-        self.textline.setPlaceholderText("残しておきたいカメラにチェックを入れてください")       
+        self.textline = QtWidgets.QLabel(self)
+        self.textline.setText("残しておきたいカメラにチェックを入れてください")       
         self.delete_btn = QtWidgets.QPushButton('Delete Other Cameras', self)
         self.delete_btn.clicked.connect(self.delete_btn_clicked)
         self.layout.addWidget(self.textline)
         self.layout.addWidget(self.delete_btn)
-        
 
     def delete_btn_clicked(self):
         selected_items = []
@@ -306,14 +323,14 @@ class CameraListWindows(QtWidgets.QDialog):
             checkbox = self.list_widget.itemWidget(item)
             if checkbox.isChecked():
                 selected_items.append(item.text())
-                
+
         if len(selected_items) == 0:
             cmds.inViewMessage(amg="カメラが選択されていません", pos='midCenter', fts=20, fade=True, fadeStayTime=1000, fadeOutTime=1000, backColor=0xAA0000, backAlpha=0.5, topLeft=True)
             return
         if len(selected_items) > 1:
             cmds.inViewMessage(amg="カメラは一つだけ選択してください", pos='midCenter', fts=20, fade=True, fadeStayTime=1000, fadeOutTime=1000, backColor=0xAA0000, backAlpha=0.5, topLeft=True)
             return
-        
+
         for i in range(self.list_widget.count()):
             item = self.list_widget.item(i)
             item_text = self.list_widget.itemWidget(item).text()
