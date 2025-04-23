@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 # ------------------------------
-__version__ = '3.3.0'
+__version__ = '3.4.0'
 __author__ = "kei ueda"
 # ------------------------------
 import os,sys
@@ -338,7 +338,9 @@ class CameraListWindows(QtWidgets.QDialog):
             if checkbox.isChecked():
                 continue
             else:
-                cmds.delete(item_text)
+                # delete rendersetteing camera
+                camera = item_text
+                cmds.setAttr(camera + ".renderable", 0)
 
         self.close()
 
