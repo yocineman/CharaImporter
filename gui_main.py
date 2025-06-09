@@ -340,7 +340,11 @@ class CameraListWindows(QtWidgets.QDialog):
             else:
                 # delete rendersetteing camera
                 camera = item_text
-                cmds.setAttr(camera + ".renderable", 0)
+                # cameraがreferenceの場合は削除できないので、renderableを0にする
+                if cmds.referenceQuery(camera, isNodeReferenced=True):
+                    cmds.setAttr(camera + ".renderable", 0)
+                else:
+                    cmds.delete(camera)
 
         self.close()
 
