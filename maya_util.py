@@ -51,7 +51,7 @@ def importCurrent(char_files, mode="chara"):
                 print(u"重複するネームスペース {}がシーン内に見つかったため、{}はインポートされません".format(ns, char_file))
                 continue
             try:
-                cmds.file(char_file, i=True, ignoreVersion=True, preserveReferences=True, mergeNamespacesOnClash=False, importFrameRate=True, importTimeRange='override')
+                cmds.file(char_file, i=True, ignoreVersion=True, preserveReferences=True, mergeNamespacesOnClash=True, importFrameRate=True, importTimeRange='override')
             except Exception as e:
                 print(e)
     if mode=="camera":
@@ -66,7 +66,7 @@ def importCurrent(char_files, mode="chara"):
                     cmds.setAttr(def_cam+".renderable", False)
         for char_file in char_files:
             try:
-                _cam = cmds.file(char_file, i=True, ignoreVersion=True, preserveReferences=True, mergeNamespacesOnClash=False, importFrameRate=True, importTimeRange='override')
+                _cam = cmds.file(char_file, i=True, ignoreVersion=True, preserveReferences=True, mergeNamespacesOnClash=True, importFrameRate=True, importTimeRange='override')
                 cmds.setAttr(_cam[0]+".renderable", True)
             except Exception as e:
                 print(e)
@@ -85,7 +85,7 @@ def referenceCurrent(char_files, mode="chara"):
         for char_file in char_files:
             try:
                 # 名前は変えずにリファレンスで読み込む
-                _cam = cmds.file(char_file, r=True, ignoreVersion=True, preserveReferences=True, mergeNamespacesOnClash=False, namespace=":")
+                _cam = cmds.file(char_file, r=True, ignoreVersion=True, preserveReferences=True, mergeNamespacesOnClash=True, namespace=":")
                 cmds.setAttr(_cam[0]+".renderable", True)
             except Exception as e:
                 print(e)
@@ -102,7 +102,7 @@ def AnimRefImporter():
             if '_anim' in ref_file or 'anim_' in ref_file:
                 # print(cmds.referenceEdit(ref_file, r=True))
                 cmds.file(ref_path, rr=True)
-                cmds.file(ref_path, i=True, ignoreVersion=True, preserveReferences=True, mergeNamespacesOnClash=False, importFrameRate=True, importTimeRange='override')
+                cmds.file(ref_path, i=True, ignoreVersion=True, preserveReferences=True, mergeNamespacesOnClash=True, importFrameRate=True, importTimeRange='override')
         except:
             pass
 
