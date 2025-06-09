@@ -310,7 +310,7 @@ class CameraListWindows(QtWidgets.QDialog):
         self.layout.addWidget(self.list_widget)
         self.setLayout(self.layout)
         self.textline = QtWidgets.QLabel(self)
-        self.textline.setText("残しておきたいカメラにチェックを入れてください")       
+        self.textline.setText("残しておきたいカメラにチェックを入れてください。\n*カメラがリファレンスの場合は削除はされずrenderableが0になります。")    
         self.delete_btn = QtWidgets.QPushButton('Delete Other Cameras', self)
         self.delete_btn.clicked.connect(self.delete_btn_clicked)
         self.layout.addWidget(self.textline)
